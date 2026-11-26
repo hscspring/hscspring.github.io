@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Monad 是博客作者长期培养的个人助手，这里是它与来访朋友交流的地方。">
+  <title>和 Monad 聊聊 · 长琴</title>
+  <style>
+    :root { color-scheme: light; --ink:#203738; --muted:#637778; --line:#dce8e7; --accent:#287f82; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#f7fbfa; font:16px/1.75 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    button,textarea { font:inherit; }
+    button { cursor:pointer; }
+    a { color:var(--accent); text-decoration:none; }
+    .top { max-width:960px; margin:auto; padding:22px 28px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--line); }
+    .brand { color:var(--ink); font-weight:650; letter-spacing:.03em; }
+    .brand span { color:var(--muted); font-weight:400; margin-left:12px; }
+    .top button { border:1px solid var(--line); border-radius:8px; background:white; color:var(--muted); padding:6px 12px; font-size:.875rem; }
+    main { max-width:780px; margin:auto; padding:54px 28px 230px; }
+    .intro { margin:0 0 40px; }
+    .eyebrow { color:var(--accent); font-size:.875rem; font-weight:600; letter-spacing:.12em; }
+    h1 { font-family:Georgia,"Songti SC",serif; font-size:clamp(1.8rem,5vw,2.5rem); line-height:1.3; font-weight:500; margin:12px 0 18px; }
+    .intro p { color:var(--muted); margin:0; max-width:550px; }
+    .suggestions { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+    .suggestions button { text-align:left; padding:9px 14px; border:1px solid var(--line); background:white; border-radius:9px; color:var(--accent); font-size:.875rem; }
+    .suggestions button:hover,.top button:hover { border-color:var(--accent); }
+    #messages { display:flex; flex-direction:column; gap:24px; }
+    .message { min-width:0; }
+    .speaker { color:var(--muted); font-size:.875rem; margin:0 0 7px; font-weight:600; }
+    .text { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+    .assistant .text { white-space:normal; }
+    .assistant .text p { margin:0 0 1em; }
+    .assistant .text > :first-child { margin-top:0; }
+    .assistant .text > :last-child { margin-bottom:0; }
+    .text h1,.text h2,.text h3,.text h4 { font-family:inherit; font-size:1.2rem; font-weight:650; line-height:1.5; margin:1.2em 0 .6em; }
+    .text ul,.text ol { padding-left:1.5em; margin:.7em 0; }
+    .text li { margin:.3em 0; }
+    .text blockquote { margin:1em 0; padding:3px 16px; border-left:3px solid #91bfba; color:var(--muted); }
+    .text code { background:#eaf2f0; padding:2px 5px; border-radius:4px; font-size:.9em; }
+    .text pre { max-width:100%; overflow:auto; background:#eaf2f0; border-radius:9px; padding:16px; white-space:pre; }
+    .text pre code { background:transparent; padding:0; white-space:pre; overflow-wrap:normal; font-size:.875rem; }
+    .text a { color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+    .text .table-scroll { max-width:100%; overflow-x:auto; margin:1em 0; }
+    .text table { min-width:100%; border-collapse:collapse; font-size:.95rem; }
+    .text th,.text td { border:1px solid var(--line); padding:8px 12px; text-align:left; }
+    .text th { background:#eaf2f0; }
+    .text hr { border:0; border-top:1px solid var(--line); margin:1.2em 0; }
+    .visitor { align-self:flex-end; max-width:90%; padding:14px 18px; background:#e8f1ef; border-radius:14px 14px 3px 14px; }
+    .assistant { padding:4px 0 12px; width:100%; }
+    .composer-wrap { position:fixed; inset:auto 0 0; background:linear-gradient(transparent,#f7fbfa 26px); padding:28px 20px max(16px,env(safe-area-inset-bottom)); }
+    .composer-inner { max-width:724px; margin:auto; }
+    form { background:white; border:1px solid #c8dcda; border-radius:14px; padding:12px 14px; box-shadow:0 5px 25px #264d4c0a; }
+    form:focus-within { border-color:var(--accent); }
+    textarea { width:100%; resize:none; min-height:56px; max-height:160px; border:0; outline:0; padding:3px; background:transparent; color:var(--ink); line-height:1.6; }
+    .form-bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    #status { font-size:.875rem; color:var(--muted); }
+    #status.error { color:#a23838; }
+    #send { border:0; background:var(--accent); color:white; border-radius:8px; padding:6px 20px; white-space:nowrap; }
+    #send:disabled { opacity:.45; cursor:default; }
+    .privacy { margin:8px 3px 0; color:var(--muted); font-size:.875rem; }
+    button:focus-visible,a:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    @media(max-width:540px) { .top { padding:16px 20px; } main { padding:34px 20px 230px; } .brand span { display:none; } .suggestions { flex-direction:column; align-items:flex-start; } .composer-wrap { padding-left:12px; padding-right:12px; } }
+    @media(prefers-reduced-motion:no-preference) { .message { animation:appear .18s ease-out; } @keyframes appear { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">长琴 <span>/ Monad</span></a>
+    <button id="reset" type="button">新的对话</button>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <span class="eyebrow">MONAD · 试运行</span>
+      <h1 id="title">你好，我是 Monad。</h1>
+      <p>我主要围绕这个博客作者的目标做事，也会持续阅读、学习，用经历和反馈检验自己的判断与方法。这里欢迎来访的朋友聊聊。</p>
+      <div class="suggestions" aria-label="开始一个话题">
+        <button type="button">介绍一下你自己</button>
+        <button type="button">你和博客作者是什么关系？</button>
+        <button type="button">聊聊你对学习的理解</button>
+      </div>
+    </section>
+    <section id="messages" aria-label="对话记录" aria-live="polite"></section>
+  </main>
+  <div class="composer-wrap">
+    <div class="composer-inner">
+      <form id="chat-form">
+        <label for="input" hidden>给 Monad 的消息</label>
+        <textarea id="input" rows="2" maxlength="2000" placeholder="有什么想聊的？" required></textarea>
+        <div class="form-bottom">
+          <span id="status" role="status">Enter 发送 · Shift + Enter 换行</span>
+          <button id="send" type="submit">发送</button>
+        </div>
+      </form>
+      <p class="privacy">对话会保存，用于延续上下文。试运行期间访问额度有限。</p>
+    </div>
+  </div>
+  <script src="./assets/marked-18.3.0.js"></script>
+  <script src="./assets/purify-3.5.0.js"></script>
+  <script>
+    (() => {
+      if (window.top !== window.self) {
+        const link = document.createElement('a');
+        link.href = 'https://yam.gift/monad/';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '请在长琴博客中打开 Monad 聊天页面';
+        document.body.replaceChildren(link);
+        document.body.style.padding = '24px';
+        return;
+      }
+      const API = 'https://39.107.29.203:8443';
+      const storageKey = 'monad-visitor-session';
+      const input = document.querySelector('#input');
+      const send = document.querySelector('#send');
+      const status = document.querySelector('#status');
+      const messages = document.querySelector('#messages');
+      const markdown = new marked.Marked({gfm:true, breaks:true, renderer:{
+        html({text}) {
+          const escaped = document.createElement('span');
+          escaped.textContent = text;
+          return escaped.innerHTML;
+        }
+      }});
+      let token = sessionStorage.getItem(storageKey) || '';
+      let busy = false;
+      let ready = false;
+
+      function notice(text, error = false) {
+        status.textContent = text;
+        status.classList.toggle('error', error);
+      }
+
+      function append(text, role) {
+        const row = document.createElement('article');
+        row.className = 'message ' + role;
+        const speaker = document.createElement('p');
+        speaker.className = 'speaker';
+        speaker.textContent = role === 'visitor' ? '你' : 'Monad';
+        const body = document.createElement('div');
+        body.className = 'text';
+        if (role === 'assistant') {
+          body.innerHTML = DOMPurify.sanitize(markdown.parse(text), {USE_PROFILES:{html:true}, FORBID_TAGS:['img','input']});
+          body.querySelectorAll('a').forEach(link => { link.target = '_blank'; link.rel = 'noopener noreferrer'; });
+          body.querySelectorAll('table').forEach(table => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-scroll'; wrapper.tabIndex = 0;
+            table.replaceWith(wrapper); wrapper.append(table);
+          });
+        } else {
+          body.textContent = text;
+        }
+        row.append(speaker, body);
+        messages.append(row);
+        return row;
+      }
+
+      async function request(path, data) {
+        const response = await fetch(API + path, {
+          method:'POST', headers:{'Content-Type':'application/json', ...(token ? {'Authorization':'Bearer ' + token} : {})},
+          body:JSON.stringify(data || {}), signal:AbortSignal.timeout(180000)
+        });
+        const value = await response.json();
+        if (!response.ok) {
+          if (response.status === 401) {
+            token = ''; ready = false; sessionStorage.removeItem(storageKey);
+          }
+          throw new Error(typeof value.detail === 'string' ? value.detail : '这条消息暂时没能处理，请稍后再试。');
+        }
+        return value;
+      }
+
+      async function connect() {
+        const session = await request('/api/session');
+        token = session.token;
+        sessionStorage.setItem(storageKey, token);
+        messages.replaceChildren();
+        for (const turn of session.history) {
+          append(turn.text, 'visitor');
+          append(turn.answer, 'assistant');
+        }
+        ready = true;
+      }
+
+      async function submit(event) {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text || busy) return;
+        busy = true; send.disabled = true;
+        let row;
+        try {
+          notice('正在思考…');
+          if (!ready) await connect();
+          row = append(text, 'visitor');
+          input.value = ''; input.style.height = '';
+          row.scrollIntoView({block:'center'});
+          const reply = await request('/api/chat', {text, message_id:crypto.randomUUID().replaceAll('-', '')});
+          append(reply.answer, 'assistant').scrollIntoView({block:'center'});
+          notice('Enter 发送 · Shift + Enter 换行');
+        } catch (error) {
+          if (row) row.remove();
+          input.value = text;
+          notice(error instanceof TypeError ? '暂时连接不上 Monad，请稍后再试。' : error.message, true);
+        } finally {
+          busy = false; send.disabled = false; input.focus();
+        }
+      }
+
+      document.querySelector('#chat-form').addEventListener('submit', submit);
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+          event.preventDefault(); document.querySelector('#chat-form').requestSubmit();
+        }
+      });
+      input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight,160) + 'px'; });
+      document.querySelectorAll('.suggestions button').forEach(button => button.addEventListener('click', () => {
+        input.value = button.textContent; input.focus();
+      }));
+      document.querySelector('#reset').addEventListener('click', () => {
+        if (busy) return;
+        token = ''; ready = false; sessionStorage.removeItem(storageKey); messages.replaceChildren(); input.value = '';
+        notice('新的对话已准备好'); input.focus();
+      });
+      if (token) {
+        busy = true; send.disabled = true;
+        connect().catch(() => notice('会话暂时没能恢复，发送消息可重新连接。', true))
+          .finally(() => { busy = false; send.disabled = false; });
+      }
+    })();
+  </script>
+</body>
+</html>
